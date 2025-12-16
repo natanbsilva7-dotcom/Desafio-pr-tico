@@ -1,0 +1,82 @@
+/* CSS específico para patient_register.html */
+
+/* Base: reutiliza a família de fontes do projeto (styles.css já define globalmente) */
+.patient-register-page {
+  background: linear-gradient(135deg, #00b4d8, #0077b6);
+}
+
+.patient-register-page .container {
+  max-width: 720px;
+  width: 100%;
+  padding: 2.5rem;
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  background: #fff;
+}
+
+.form-box.patient-register h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 1.25rem;
+  font-size: 1.8rem;
+}
+
+.form-box.patient-register .input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.form-box.patient-register label {
+  margin-bottom: 0.5rem;
+  color: #444;
+  font-weight: 600;
+}
+
+.form-box.patient-register input,
+.form-box.patient-register textarea {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e6e6e6;
+  background: #fbfbfb;
+  font-size: 1rem;
+  outline: none;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.form-box.patient-register input:focus,
+.form-box.patient-register textarea:focus {
+  box-shadow: 0 0 0 3px rgba(0,119,182,0.12);
+  border-color: #0077b6;
+  background: #fff;
+}
+
+.form-box.patient-register textarea { resize: vertical; }
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 25px;
+  border: none;
+  background: #0077b6;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 0.75rem;
+}
+
+.btn:hover { background: #00b4d8; }
+
+@media (min-width: 720px) {
+  /* Dois campos por linha para telas maiores */
+  .form-box.patient-register .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .patient-register-page .container { padding: 1rem; margin: 0.5rem; }
+}

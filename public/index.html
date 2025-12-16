@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Agendamento Médico</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="forms-container">
+            <!-- ===== LOGIN ===== -->
+            <div class="form-box login">
+                <h2>Login</h2>
+                <form onsubmit="return login(event)">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="email" id="emailLogin" placeholder="Email" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="senhaLogin" placeholder="Senha" required>
+                    </div>
+                    <div class="forgot-password">
+                        <a href="#">Esqueceu a senha?</a>
+                    </div>
+                    <button type="submit" class="btn">Entrar</button>
+                </form>
+                <p class="toggle-form">Não tem uma conta? <a href="#" onclick="toggleForm('register')">Cadastre-se</a></p>
+            </div>
+
+            <!-- ===== CADASTRO ===== -->
+            <div class="form-box register">
+                <h2>Cadastro</h2>
+                <form onsubmit="return cadastrar(event)">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="nomeCadastro" placeholder="Nome completo" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="emailCadastro" placeholder="Email" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="senhaCadastro" placeholder="Senha" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="confirmarSenha" placeholder="Confirmar senha" required>
+                    </div>
+                    <button type="submit" class="btn">Cadastrar</button>
+                </form>
+                <p class="toggle-form">Já tem uma conta? <a href="#" onclick="toggleForm('login')">Fazer login</a></p>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const API = "http://localhost:3000";
+
+    function toggleForm(formType) {
+        const container = document.querySelector('.forms-container');
+        if (formType === 'register') {
+            container.classList.add('show-register');
+        } else {
+            container.classList.remove('show-register');
+        }
+    }
+
+    // ====================== LOGIN ======================
+    async function login(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("emailLogin").value;
+        const senha = document.getElementById("senhaLogin").value;
+
+        try {
+            const res = await fetch(`${API}/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, senha })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                alert(data.message || "Erro ao fazer login");
+                return false;
+            }
+
+            // Salvar usuário logado (se precisar)
+            localStorage.setItem("usuario", JSON.stringify(data.usuario));
+
+            window.location.href = "menu.html";
+        } catch (error) {
+            alert("Erro na conexão com o servidor.");
+        }
+
+        return false;
+    }
+
+    // ====================== CADASTRO ======================
+    async function cadastrar(event) {
+        event.preventDefault();
+
+        const nome = document.getElementById("nomeCadastro").value;
+        const email = document.getElementById("emailCadastro").value;
+        const senha = document.getElementById("senhaCadastro").value;
+        const confirmar = document.getElementById("confirmarSenha").value;
+
+        if (senha !== confirmar) {
+            alert("As senhas não coincidem!");
+            return false;
+        }
+
+        try {
+            const res = await fetch(`${API}/usuarios`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nome, email, senha })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                alert(data.error || "Erro ao cadastrar");
+                return false;
+            }
+
+            alert("Cadastro realizado com sucesso!");
+            toggleForm("login");
+
+        } catch (error) {
+            alert("Erro ao conectar com o servidor.");
+        }
+
+        return false;
+    }
+</script>
+
+</body>
+</html>

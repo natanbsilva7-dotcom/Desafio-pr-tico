@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agendamento de Consultas</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/appointment.css">
+</head>
+<a class="exit-button" href="menu.html">← Menu</a>
+<body class="appointment-page">
+  <div class="container">
+
+    <div class="form-box appointment-box">
+      <h2>Agendar Consulta</h2>
+
+      <form id="appointmentForm" novalidate>
+        <div class="input-group">
+          <label for="patientSelect">Paciente</label>
+          <select id="patientSelect" required>
+            <option value="">Selecione um paciente</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="doctorSelect">Médico</label>
+          <select id="doctorSelect" required>
+            <option value="">Selecione um médico</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="input-group">
+            <label for="date">Data</label>
+            <input id="date" type="date" required>
+          </div>
+          <div class="input-group">
+            <label for="time">Horário</label>
+            <input id="time" type="time" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn">Confirmar agendamento</button>
+      </form>
+
+      <p class="note">Ao confirmar, será gerado um comprovante imprimível.</p>
+    </div>
+
+    <div class="appointments-list">
+      <h3>Agendamentos</h3>
+      <table id="appointmentsTable">
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th>Médico</th>
+            <th>Data</th>
+            <th>Horário</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+  </div>
+
+
+<!-- Modal comprovante -->
+<div id="receiptModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <button class="close" id="closeModal" aria-label="Fechar modal">×</button>
+    <div id="receiptContent"></div>
+
+    <div class="modal-actions">
+      <button id="printReceipt" class="btn">Imprimir comprovante</button>
+      <button id="closeReceipt" class="btn secondary">Fechar</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const API = "http://localhost:3000";
+
+// ========= Função para formatar data =========
+function formatarData(dataISO) {
+  const d = new Date(dataISO);
+  const dia = String(d.getDate()).padStart(2, "0");
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const ano = d.getFullYear();
+  return `${dia}/${mes}/${ano}`;
+}
+
+// ========= Carregar Pacientes =========
+async function carregarPacientes() {
+  try {
+    const res = await fetch(`${API}/pacientes`);
+    const pacientes = await res.json();
+
+    const select = document.getElementById("patientSelect");
+    select.innerHTML = '<option value="">Selecione um paciente</option>';
+
+    pacientes.forEach(p => {
+      select.insertAdjacentHTML("beforeend", `<option value="${p.id}">${p.nome}</option>`);
+    });
+  } catch {
+    alert("Erro ao carregar pacientes.");
+  }
+}
+
+// ========= Carregar Médicos =========
+let medicos = [];
+
+async function carregarMedicos() {
+  try {
+    const res = await fetch(`${API}/medicos`);
+    medicos = await res.json();
+
+    const select = document.getElementById("doctorSelect");
+    select.innerHTML = '<option value="">Selecione um médico</option>';
+
+    medicos.forEach(m => {
+      select.insertAdjacentHTML("beforeend", `<option value="${m.id}">${m.nome} — ${m.especialidade}</option>`);
+    });
+  } catch {
+    alert("Erro ao carregar médicos.");
+  }
+}
+
+// ========= Carregar Agendamentos =========
+async function carregarAgendamentos() {
+  try {
+    const res = await fetch(`${API}/agendamentos`);
+    const agendamentos = await res.json();
+
+    const tbody = document.querySelector("#appointmentsTable tbody");
+    tbody.innerHTML = "";
+
+    agendamentos.forEach(a => {
+      const row = `
+        <tr class="${a.status === 'cancelado' ? 'cancelado' : ''}">
+          <td>${a.paciente}</td>
+          <td>${a.medico}</td>
+          <td>${formatarData(a.data)}</td>
+          <td>${a.horario.slice(0,5)}</td>
+          <td>
+            <button class="btn small danger" onclick="excluir(${a.id})">Excluir</button>
+          </td>
+        </tr>
+      `;
+      tbody.insertAdjacentHTML("beforeend", row);
+    });
+
+  } catch {
+    alert("Erro ao carregar agendamentos.");
+  }
+}
+
+// ========= Excluir permanentemente =========
+async function excluir(id) {
+  if (!confirm("Excluir permanentemente? Esta ação não poderá ser desfeita!")) return;
+
+  const res = await fetch(`${API}/agendamentos/${id}`, { method: "DELETE" });
+
+  if (!res.ok) return alert("Erro ao excluir.");
+
+  alert("Agendamento removido definitivamente!");
+  carregarAgendamentos();
+}
+
+// ========= Validação =========
+function medicoPodeAtender(medico, horario) {
+  return horario >= medico.horario_inicio && horario <= medico.horario_fim;
+}
+
+async function existeConflito(id, data, horario) {
+  const res = await fetch(`${API}/agendamentos`);
+  const ags = await res.json();
+
+  return ags.some(a =>
+    a.medico_id == id &&
+    a.data === data &&
+    a.horario === horario &&
+    a.status !== "cancelado"
+  );
+}
+
+// ========= Criar Agendamento =========
+document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const paciente_id = patientSelect.value;
+  const medico_id = doctorSelect.value;
+  const data = date.value;
+  const horario = time.value + ":00";
+
+  if (!paciente_id || !medico_id || !data || !horario)
+    return alert("Preencha todos os campos.");
+
+  const medico = medicos.find(m => m.id == medico_id);
+
+  if (!medicoPodeAtender(medico, horario))
+    return alert(`O médico só atende entre ${medico.horario_inicio} e ${medico.horario_fim}.`);
+
+  if (await existeConflito(medico_id, data, horario))
+    return alert("Este horário já está reservado.");
+
+  await fetch(`${API}/agendamentos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ paciente_id, medico_id, data, horario })
+  });
+
+  alert("Agendamento criado!");
+  e.target.reset();
+  carregarAgendamentos();
+});
+
+// Inicialização
+carregarPacientes();
+carregarMedicos();
+carregarAgendamentos();
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Sistema de Agendamento Médico</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dashboard-page">
+  <header class="topbar">
+    <h1>Dashboard — Agendamentos</h1>
+    <div class="header-actions">
+      <label for="viewDate">Ver data:</label>
+      <input id="viewDate" type="date">
+      <button id="refreshBtn" class="btn small">Atualizar</button>
+      <button id="btnExit" class="btn small" title="Voltar ao menu">
+  Sair
+</button>
+
+<script>
+  document.getElementById("btnExit").onclick = () => {
+    window.location.href = "menu.html";
+  };
+</script>
+
+    </div>
+  </header>
+
+  <main class="container dashboard-grid">
+    <section class="cards">
+      <div class="card highlight">
+        <h3>Total consultas (dia)</h3>
+        <p id="totalToday" class="stat">0</p>
+      </div>
+      <div class="card weekly">
+        <h3>Consultas da semana</h3>
+        <p id="weeklyCount" class="stat">0</p>
+        <div id="weeklyList" class="weekly-list"></div>
+      </div>
+      <div class="card">
+        <h3>Pacientes cadastrados</h3>
+        <p id="totalPatients" class="stat">0</p>
+      </div>
+      <div class="card">
+        <h3>Consultas por médico</h3>
+        <div id="doctorsSummary" class="summary-list">
+          <!-- preenchido por JS -->
+        </div>
+      </div>
+    </section>
+
+    <section class="appointments">
+      <h2>Consultas — <span id="listDateLabel"></span></h2>
+      <table id="apptTable">
+        <thead>
+          <tr><th>Horário</th><th>Paciente</th><th>Médico</th><th>Status</th><th>Ações</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="noAppts" class="muted">Nenhuma consulta nesta data.</p>
+    </section>
+  </main>
+
+ <script>
+const API = "http://localhost:3000";
+
+// ========= Carregar dados =========
+async function loadDashboard() {
+  const dateInput = document.getElementById("viewDate");
+  const listDateLabel = document.getElementById("listDateLabel");
+  const tableBody = document.querySelector("#apptTable tbody");
+  const noAppts = document.getElementById("noAppts");
+
+  let selectedDate = dateInput.value || new Date().toISOString().split("T")[0];
+  dateInput.value = selectedDate;
+  listDateLabel.textContent = formatDate(selectedDate);
+
+  // Buscar agendamentos pela data no backend
+  const res = await fetch(`${API}/agendamentos/data/${selectedDate}`);
+  const agendamentos = await res.json();
+
+  tableBody.innerHTML = "";
+
+  if (agendamentos.length === 0) {
+    noAppts.style.display = "block";
+  } else {
+    noAppts.style.display = "none";
+
+    agendamentos.forEach(a => {
+      tableBody.insertAdjacentHTML("beforeend", `
+        <tr class="${a.status === 'cancelado' ? 'cancelled-row' : ''}">
+          <td>${a.horario.slice(0,5)}</td>
+          <td>${a.paciente}</td>
+          <td>${a.medico}</td>
+          <td>${a.status}</td>
+          <td>
+            <button onclick="deleteAppt(${a.id})" class="btn small danger">Excluir</button>
+          </td>
+        </tr>
+      `);
+    });
+  }
+
+  updateStats();
+}
+
+
+// ========= Estatísticas =========
+async function updateStats() {
+  const resPatients = await fetch(`${API}/pacientes`);
+  const resDoctors = await fetch(`${API}/medicos`);
+  const resAllAppts = await fetch(`${API}/agendamentos`);
+
+  const patients = await resPatients.json();
+  const doctors = await resDoctors.json();
+  const allAppointments = await resAllAppts.json();
+
+  document.getElementById("totalPatients").textContent = patients.length;
+
+  const date = document.getElementById("viewDate").value;
+  const todayAppointments = allAppointments.filter(a => a.data === date);
+  document.getElementById("totalToday").textContent = todayAppointments.length;
+
+  const docSummary = document.getElementById("doctorsSummary");
+  docSummary.innerHTML = "";
+
+  doctors.forEach(doc => {
+    const count = allAppointments.filter(a => a.medico === doc.nome && a.status !== "cancelado").length;
+    docSummary.insertAdjacentHTML("beforeend", `<p>${doc.nome}: ${count}</p>`);
+  });
+}
+
+
+// ========= Cancelar =========
+async function cancelAppt(id) {
+  if (!confirm("Deseja cancelar esta consulta?")) return;
+
+  await fetch(`${API}/agendamentos/${id}/status`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "cancelado" })
+  });
+
+  loadDashboard();
+}
+
+
+// ========= Excluir permanente =========
+async function deleteAppt(id) {
+  if (!confirm("Excluir permanentemente e sem rastros?")) return;
+
+  await fetch(`${API}/agendamentos/${id}`, {
+    method: "DELETE"
+  });
+
+  loadDashboard();
+}
+
+
+// ========= Função formatação data =========
+function formatDate(iso) {
+  const [y,m,d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+
+// ========= Eventos =========
+document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+window.addEventListener("load", loadDashboard);
+
+</script>
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastro de Médico</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/doctor_register.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="doctor-register-page">
+  <a class="exit-button" href="menu.html">← Menu</a>
+  <div class="container">
+    <div class="form-box doctor-register">
+      <h2>Cadastro de Médico</h2>
+      <form id="doctorForm" novalidate>
+        <div class="input-group">
+          <label for="d-name">Nome completo</label>
+          <input id="d-name" name="name" type="text" placeholder="Nome completo" required>
+        </div>
+
+        <div class="input-group">
+          <label for="d-specialty">Especialidade</label>
+          <input id="d-specialty" name="specialty" type="text" placeholder="Ex.: Cardiologia" required>
+        </div>
+
+        <div class="input-group">
+          <label for="d-crm">CRM</label>
+          <input id="d-crm" name="crm" type="text" placeholder="CRM (somente números)" maxlength="12" required>
+        </div>
+
+        <div class="grid-2">
+          <div class="input-group">
+            <label for="d-start">Horário de atendimento (início)</label>
+            <input id="d-start" name="start" type="time" required>
+          </div>
+          <div class="input-group">
+            <label for="d-end">Horário de atendimento (fim)</label>
+            <input id="d-end" name="end" type="time" required>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="d-notes">Observações (opcional)</label>
+          <textarea id="d-notes" name="notes" rows="2" placeholder="Ex.: Atendimento por agendamento"></textarea>
+        </div>
+
+        <button type="submit" class="btn">Cadastrar médico</button>
+      </form>
+    </div>
+  </div>
+
+<script>
+  function onlyDigits(str) { 
+    return str.replace(/\D+/g, ''); 
+  }
+
+  document.getElementById('doctorForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('d-name').value.trim();
+    const specialty = document.getElementById('d-specialty').value.trim();
+    const crmRaw = document.getElementById('d-crm').value.trim();
+    const crm = onlyDigits(crmRaw);
+    const start = document.getElementById('d-start').value;
+    const end = document.getElementById('d-end').value;
+    const notes = document.getElementById('d-notes').value.trim();
+
+    if (!name || !specialty || !crm || !start || !end) {
+      alert('Por favor, preencha todos os campos obrigatórios.');
+      return;
+    }
+
+    if (crm.length < 4) {
+      alert('CRM inválido.');
+      return;
+    }
+
+    if (start >= end) {
+      alert('O horário de início deve ser antes do fim.');
+      return;
+    }
+
+    const doctorData = {
+      nome: name,
+      especialidade: specialty,
+      crm: crm,
+      horario_inicio: start,
+      horario_fim: end,
+      observacoes: notes
+    };
+
+    try {
+      const response = await fetch("http://localhost:3000/medicos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(doctorData)
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert("Médico cadastrado com sucesso!");
+        this.reset();
+      } else {
+        alert("Erro: " + (result.error || "Falha ao cadastrar."));
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao conectar com o servidor.");
+    }
+  });
+</script>
+
+</body>
+</html>

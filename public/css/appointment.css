@@ -1,0 +1,56 @@
+/* Estilos para a tela de agendamento */
+
+.appointment-page { background: linear-gradient(135deg, #00b4d8, #0077b6); }
+
+.appointment-page .container {
+  max-width: 980px;
+  margin: 2rem auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.form-box.appointment-box {
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+.form-box.appointment-box h2 { text-align: center; color: #222; margin-bottom: 1rem; }
+
+.input-group { margin-bottom: 0.85rem; display:flex; flex-direction:column; }
+.input-group label { font-weight:600; margin-bottom:0.35rem; color:#333 }
+.input-group input, .input-group select { padding:10px 12px; border-radius:8px; border:1px solid #e6e6e6; background:#fbfbfb; outline:none; }
+.input-group input:focus, .input-group select:focus { box-shadow:0 0 0 4px rgba(0,119,182,0.08); border-color:#0077b6; background:#fff }
+
+.grid-2 { display:flex; gap:1rem }
+.grid-2 .input-group { flex:1 }
+
+.btn { padding:12px; background:#0077b6; color:#fff; border:none; border-radius:22px; cursor:pointer; width:100%; font-weight:600 }
+.btn:hover { background:#00b4d8 }
+
+.note { margin-top:0.75rem; color:#555; font-size:0.95rem; text-align:center }
+
+/* Lista de agendamentos */
+.appointments-list { background:#fff; padding:1rem; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.12) }
+.appointments-list h3 { margin-top:0 }
+#appointmentsTable { width:100%; border-collapse:collapse; font-size:0.95rem }
+#appointmentsTable th, #appointmentsTable td { text-align:left; padding:0.5rem 0.4rem; border-bottom:1px solid #eee }
+.btn.small { padding:6px 10px; border-radius:8px; font-size:0.85rem }
+.btn.small.cancel { background:#e63946 }
+.btn.small.cancel:hover { background:#ff6b73 }
+
+/* Modal */
+.modal { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.4); opacity:0; pointer-events:none; transition:opacity 0.2s }
+.modal.open { opacity:1; pointer-events:auto }
+.modal-content { background:#fff; border-radius:10px; padding:1.25rem; width:90%; max-width:560px; position:relative }
+.modal-content .close { position:absolute; right:12px; top:8px; border:none; background:transparent; font-size:1.6rem; cursor:pointer }
+.modal-actions { display:flex; gap:0.5rem; justify-content:flex-end; margin-top:0.75rem }
+.btn.secondary { background:#f2f2f2; color:#333 }
+
+.receipt p { margin:0.4rem 0 }
+
+/* Responsivo */
+@media (max-width: 900px) { .appointment-page .container { grid-template-columns: 1fr; padding:1rem } }

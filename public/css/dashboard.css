@@ -1,0 +1,74 @@
+/* Dashboard styles */
+
+.dashboard-page { background: linear-gradient(135deg,#00b4d8,#0077b6); min-height:100vh; display: block; padding: 0.5rem 0; }
+
+.topbar { display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; color:#fff }
+.topbar h1 { margin:0; font-size:2.15rem }
+.topbar .header-actions { display:flex; gap:0.5rem; align-items:center }
+.topbar input[type=date] { padding:6px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.2) }
+
+.container.dashboard-grid { max-width:1100px; margin:1.25rem auto; display:grid; grid-template-columns: 360px 1fr; gap:1rem; padding:0 1rem }
+
+.cards { display:flex; flex-direction:column; gap:0.9rem }
+.card { background:#fff; padding:1rem; border-radius:10px; box-shadow:0 6px 16px rgba(0,0,0,0.08) }
+.card h3 { margin:0 0 0.5rem 0; font-size:1.15rem; color:#333 }
+.stat { font-size:2.2rem; font-weight:700; color:#0077b6; margin:0 }
+
+/* Highlighted card for emphasis (e.g. Total consultas (dia)) */
+.card.highlight {
+  background: linear-gradient(180deg,#3ba3d3,#0657c2);
+  border-left: 6px solid #0459b9;
+  padding: 1.25rem;
+  box-shadow: 0 12px 30px rgba(255,159,28,0.10);
+}
+.card.highlight h3 {
+  color: #ffffff; /* cor de destaque */
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+.card.highlight .stat {
+  font-size: 3rem;
+  color: #ffffff; /* cor de destaque */
+}
+.card.highlight:hover {
+  transform: translateY(-3px);
+  transition: transform .18s ease, box-shadow .18s ease;
+  box-shadow: 0 18px 40px rgba(255,159,28,0.12);
+}
+.card.weekly {
+  background: linear-gradient(180deg,#3ba3d3,#0657c2);
+  border-left: 6px solid #0459b9;
+  padding: 1rem;
+  box-shadow: 0 10px 26px rgb(253, 253, 253);
+}
+.card.weekly h3 { color: #ffffff; font-weight:700 }
+.card.weekly .stat { color:#ffffff }
+.weekly-list { margin-top:0.5rem }
+.weekly-items { display:flex; flex-direction:column; gap:0.35rem }
+.weekly-item { display:flex; justify-content:space-between; padding:0.35rem 0.45rem; border-radius:6px; background: rgb(255, 255, 255); color:#0274b6 }
+.weekly-item .w-left { font-weight:600 }
+.weekly-item .w-right { opacity:0.95; font-size:0.95rem }
+.summary-list { margin-top:0.5rem; display:flex; flex-direction:column; gap:0.4rem }
+.summary-item { font-size: 1rem }
+.summary-item { display:flex; justify-content:space-between; padding:0.3rem 0.4rem; border-radius:6px; background: #fafafa }
+.summary-item.missing { opacity:0.75; font-style:italic }
+.s-left{ color:#ffffff }
+.s-right{ color:#0077b6; font-weight:700 }
+
+.appointments { background:#fff; padding:1rem; border-radius:10px; box-shadow:0 6px 16px rgba(0,0,0,0.08); justify-self:center; width:100%; max-width:700px }
+.appointments h2 { margin-top:0 }
+#apptTable { width:100%; border-collapse:collapse; margin-top:0.5rem }
+#apptTable th, #apptTable td { text-align:left; padding:0.5rem; border-bottom:1px solid #eee }
+#apptTable thead th { font-size:1rem; color:#666 }
+.muted { color:#777 }
+
+.btn.small { padding:6px 10px; border-radius:8px; font-size:0.85rem; cursor:pointer }
+.btn.small.attend { background:#06d6a0; color:#fff; border:none }
+.btn.small.cancel { background:#e63946; color:#fff; border:none }
+.btn.small:hover { opacity:0.95 }
+
+@media (max-width: 900px){
+  .container.dashboard-grid { grid-template-columns: 1fr; padding:0.5rem }
+  .cards { flex-direction:row; gap:0.6rem; overflow:auto }
+  .card { min-width:180px }
+}

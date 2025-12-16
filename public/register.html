@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Usuário - Sistema de Agendamento Médico</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/register.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="register-page">
+  <a class="exit-button" href="menu.html">← Menu</a>
+  <div class="container">
+    <div class="form-box register">
+      <h2>Cadastro de Usuário</h2>
+      <form id="registerForm" novalidate>
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <label for="name" class="sr-only">Nome completo</label>
+          <input id="name" name="name" type="text" placeholder="Nome completo" required>
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <label for="email" class="sr-only">Email</label>
+          <input id="email" name="email" type="email" placeholder="Email" required>
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <label for="password" class="sr-only">Senha</label>
+          <input id="password" name="password" type="password" placeholder="Senha (mín. 6 caracteres)" required minlength="6">
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-user-shield"></i>
+          <label for="role" class="sr-only">Tipo de usuário</label>
+          <select id="role" name="role" required>
+            <option value="">Selecione o tipo de usuário</option>
+            <option value="admin">Administrador</option>
+            <option value="receptionist">Recepcionista</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn">Cadastrar</button>
+        <p class="note">Ao cadastrar, o usuário poderá acessar o sistema conforme o tipo selecionado.</p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Validação simples no cliente e feedback simulando cadastro
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+
+      if (!name || !email || !password || !role) {
+        alert('Por favor, preencha todos os campos.');
+        return;
+      }
+      if (password.length < 6) {
+        alert('A senha deve ter pelo menos 6 caracteres.');
+        return;
+      }
+
+      // Aqui você integraria com o backend (fetch / axios). Por enquanto simulamos.
+      const user = { name, email, role };
+      console.log('Novo usuário (simulado):', user);
+      alert('Usuário cadastrado com sucesso (simulação).');
+      // Opcional: limpar o formulário
+      this.reset();
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</body>
+</html>

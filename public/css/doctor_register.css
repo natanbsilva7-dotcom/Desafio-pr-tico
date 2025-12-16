@@ -1,0 +1,80 @@
+/* CSS específico para doctor_register.html */
+
+.doctor-register-page {
+  background: linear-gradient(135deg, #00b4d8, #0077b6);
+}
+
+.doctor-register-page .container {
+  max-width: 680px;
+  width: 100%;
+  padding: 2.5rem;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  background: #fff;
+}
+
+.form-box.doctor-register h2 {
+  text-align: center;
+  color: #222;
+  margin-bottom: 1rem;
+  font-size: 1.8rem;
+}
+
+.form-box.doctor-register .input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.form-box.doctor-register label {
+  margin-bottom: 0.5rem;
+  color: #444;
+  font-weight: 600;
+}
+
+.form-box.doctor-register input,
+.form-box.doctor-register textarea {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e6e6e6;
+  background: #fbfbfb;
+  font-size: 1rem;
+  outline: none;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.form-box.doctor-register input:focus,
+.form-box.doctor-register textarea:focus {
+  box-shadow: 0 0 0 3px rgba(0,119,182,0.12);
+  border-color: #0077b6;
+  background: #fff;
+}
+
+.grid-2 { gap: 1rem; }
+
+@media (min-width: 720px) {
+  .form-box.doctor-register .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 25px;
+  border: none;
+  background: #0077b6;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 0.75rem;
+}
+
+.btn:hover { background: #00b4d8; }
+
+@media (max-width: 480px) {
+  .doctor-register-page .container { padding: 1rem; margin: 0.5rem; }
+}

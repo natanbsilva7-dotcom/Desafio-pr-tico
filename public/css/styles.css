@@ -1,0 +1,163 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0fd1f8, #0077b6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.exit-button {
+    position: fixed;
+    left: 16px;
+    top: 16px;
+    z-index: 1200;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.12);
+    font-weight: 600;
+}
+.exit-button:hover { background: rgba(255,255,255,0.12); }
+
+.container {
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    width: 100%;
+    max-width: 450px;
+    min-height: 600px;
+    padding: 3rem;
+}
+
+.forms-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s ease-in-out;
+}
+
+.form-box {
+    padding: 1rem 0;
+    transition: all 0.6s ease-in-out;
+}
+
+.form-box.register {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-100%);
+    position: absolute;
+    top: 0;
+    width: 100%;
+    padding: 2rem 0;
+}
+
+.form-box.register .input-group {
+    margin-bottom: 2rem;
+}
+
+.forms-container.show-register .form-box.login {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(100%);
+}
+
+.forms-container.show-register .form-box.register {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.input-group i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 40px;
+    border: none;
+    background-color: #f0f0f0;
+    border-radius: 25px;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s;
+}
+
+.input-group input:focus {
+    background-color: #fff;
+    box-shadow: 0 0 0 2px #0077b6;
+}
+
+.forgot-password {
+    text-align: right;
+    margin-bottom: 1rem;
+}
+
+.forgot-password a {
+    color: #666;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    background: #0077b6;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn:hover {
+    background: #00b4d8;
+}
+
+.toggle-form {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: #666;
+}
+
+.toggle-form a {
+    color: #0077b6;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.toggle-form a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .container {
+        margin: 1rem;
+        padding: 1rem;
+    }
+}
